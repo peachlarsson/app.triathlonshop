@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <SpaRoot>..\peach.triathlonshop.app.client</SpaRoot>
     <SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
-    <SpaProxyServerUrl>https://localhost:56199</SpaProxyServerUrl>
+    <SpaProxyServerUrl>http://localhost:56199</SpaProxyServerUrl>
     <UserSecretsId>5f13a35f-06ef-438e-b1f6-f65ff870dfaa</UserSecretsId>
   </PropertyGroup>
 
