@@ -71,7 +71,6 @@ export function useDashboardLiveUpdates() {
         if (!abortController.signal.aborted) {
           setIsConnected(true);
           setError(undefined);
-          refreshDashboard();
         }
       } catch (error) {
         if (!abortController.signal.aborted) {

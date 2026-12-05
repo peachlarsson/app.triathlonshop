@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { createRandomOrders } from "../data/api";
-import { dashboardQueryKey } from "./use-dashboard";
 
 export function useCreateRandomOrders(enabled: boolean) {
-  const queryClient = useQueryClient();
   const [error, setError] = useState<string>();
   const request = useRef<Promise<void> | null>(null);
 
@@ -14,9 +11,7 @@ export function useCreateRandomOrders(enabled: boolean) {
     let active = true;
 
     // Keep the request across Strict Mode's effect replay, but not a new visit.
-    request.current ??= createRandomOrders().then(() => {
-      void queryClient.invalidateQueries({ queryKey: dashboardQueryKey });
-    });
+    request.current ??= createRandomOrders();
     void request.current.catch((error: unknown) => {
       if (active) {
         setError(
@@ -30,7 +25,7 @@ export function useCreateRandomOrders(enabled: boolean) {
     return () => {
       active = false;
     };
-  }, [enabled, queryClient]);
+  }, [enabled]);
 
   return { error };
 }
