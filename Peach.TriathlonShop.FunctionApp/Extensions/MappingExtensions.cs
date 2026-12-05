@@ -73,6 +73,13 @@ public static class MappingExtensions
             Api.Contract.Enums.Order.SortKey.Id => Business.Enums.Order.SortKey.Id,
             Api.Contract.Enums.Order.SortKey.CustomerName => Business.Enums.Order.SortKey.CustomerName,
             Api.Contract.Enums.Order.SortKey.OrderNumber => Business.Enums.Order.SortKey.OrderNumber,
+            Api.Contract.Enums.Order.SortKey.OrderStatus => Business.Enums.Order.SortKey.OrderStatus,
+            Api.Contract.Enums.Order.SortKey.TotalPrice => Business.Enums.Order.SortKey.TotalPrice,
+            Api.Contract.Enums.Order.SortKey.TransportStatus => Business.Enums.Order.SortKey.TransportStatus,
+            Api.Contract.Enums.Order.SortKey.EstimatedDeliveryDate => Business.Enums.Order.SortKey.EstimatedDeliveryDate,
+            Api.Contract.Enums.Order.SortKey.PlacedAt => Business.Enums.Order.SortKey.PlacedAt,
+            Api.Contract.Enums.Order.SortKey.CreatedAt => Business.Enums.Order.SortKey.CreatedAt,
+            Api.Contract.Enums.Order.SortKey.UpdatedAt => Business.Enums.Order.SortKey.UpdatedAt,
             _ => throw new ArgumentOutOfRangeException(nameof(sortKey), $"Not expected sort key value: {sortKey}")
         };
     }
