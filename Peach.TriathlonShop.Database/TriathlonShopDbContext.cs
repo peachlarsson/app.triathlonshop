@@ -24,6 +24,8 @@ public class TriathlonShopDbContext(DbContextOptions<TriathlonShopDbContext> opt
     public DbSet<AirportEntity> Airports => Set<AirportEntity>();
     public DbSet<AirportScheduleEntity> AirportSchedules => Set<AirportScheduleEntity>();
     public DbSet<FlightRequestEntity> FlightRequests => Set<FlightRequestEntity>();
+    public DbSet<FlightRoute> FlightRoutes => Set<FlightRoute>();
+    public DbSet<FlightWaypoint> FlightWaypoints => Set<FlightWaypoint>();
 
     public DbSet<WarehouseShipToCountry> WarehouseShipToCountries => Set<WarehouseShipToCountry>();
 
