@@ -296,7 +296,7 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
         return new CreateTransportOrderRequestQueueOutput
         {
             FlightTrackOrchestrationQueueMessage = orderId.ToString(),
-        }
+        };
     }
 
     private async Task<TransportOrder> GetExistingScheduledFlightByCountry(DateTimeOffset scheduleDeparture, string originAirportIcao, long destinationCountryId, TransportOrder transportOrder)
