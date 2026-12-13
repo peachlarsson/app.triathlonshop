@@ -131,7 +131,10 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
             //context.TransportOrders.Add(transportOrder);
             await context.SaveChangesAsync();
 
-            return new CreateTransportOrderRequestQueueOutput { };
+            return new CreateTransportOrderRequestQueueOutput
+            {
+                FlightTrackOrchestrationQueueMessage = orderId.ToString(),
+            };
         }
 
         /// Check lastest store flight scheduled date for the origin airport
@@ -149,7 +152,10 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
             //context.TransportOrders.Add(transportOrder);
             await context.SaveChangesAsync();
 
-            return new CreateTransportOrderRequestQueueOutput { };
+            return new CreateTransportOrderRequestQueueOutput
+            {
+                FlightTrackOrchestrationQueueMessage = orderId.ToString(),
+            };
         }
 
         if (lastFlightSchedule != null && lastFlightSchedule.ScheduledDeparture > scheduleDeparture)
