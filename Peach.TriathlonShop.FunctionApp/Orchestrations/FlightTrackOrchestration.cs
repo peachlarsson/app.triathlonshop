@@ -92,12 +92,25 @@ public class FlightTrackOrchestration(LogisticsHandler logisticsHandler, Triathl
 
         logger.LogInformation("Queue trigger function processed: {orderId}", orderId);
 
+        string orchestrationInstanceId = $"ORD-{orderId}";
+        var existingInstance = await client.GetInstanceAsync(orchestrationInstanceId);
+
+        if (existingInstance?.RuntimeStatus == OrchestrationRuntimeStatus.Pending
+            || existingInstance?.RuntimeStatus == OrchestrationRuntimeStatus.Running
+            || existingInstance?.RuntimeStatus == OrchestrationRuntimeStatus.Suspended)
+        {
+            logger.LogInformation("Terminating active orchestration {instanceId}.", orchestrationInstanceId);
+
+            await client.TerminateInstanceAsync(orchestrationInstanceId);
+            await client.WaitForInstanceCompletionAsync(orchestrationInstanceId);
+        }
+
         string instanceId = await client.ScheduleNewOrchestrationInstanceAsync(
             nameof(FlightTrackOrchestration),
             orderId,
             new StartOrchestrationOptions
             {
-                InstanceId = $"ORD-{orderId}-{Guid.NewGuid()}"
+                InstanceId = orchestrationInstanceId
             });
 
         logger.LogInformation("Started orchestration with ID = '{instanceId}'.", instanceId);
