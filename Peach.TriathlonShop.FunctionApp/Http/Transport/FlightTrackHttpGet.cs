@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.EntityFrameworkCore;
+using Peach.TriathlonShop.Api.Contract.Models.Transport;
 using Peach.TriathlonShop.Database;
 
 namespace Peach.TriathlonShop.FunctionApp.Http.Transport;
@@ -46,26 +47,4 @@ public class FlightTrackHttpGet(TriathlonShopDbContext context)
                 .ToList()
         });
     }
-}
-
-public class FlightTrackResponse
-{
-    public List<FlightTrackRoute> FlightRoutes { get; set; } = [];
-}
-
-public class FlightTrackRoute
-{
-    public long FlightRouteId { get; set; }
-    public string OriginIcao { get; set; } = string.Empty;
-    public string DestinationIcao { get; set; } = string.Empty;
-    public DateTimeOffset? ActualDeparture { get; set; }
-    public DateTimeOffset? ActualArrival { get; set; }
-    public List<FlightTrackWaypoints> Waypoints { get; set; } = [];
-}
-
-public class FlightTrackWaypoints
-{
-    public DateTimeOffset Timestamp { get; set; }
-    public double Latitude { get; set; }
-    public double Longitude { get; set; }
 }
