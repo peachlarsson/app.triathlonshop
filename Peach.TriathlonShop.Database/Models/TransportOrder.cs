@@ -19,4 +19,5 @@ public class TransportOrder : BaseEntity
 
     public Order? Order { get; set; } = null!;
     public AirportScheduleEntity? AirportSchedule { get; set; }
+    public FlightRoute? FlightRoute { get; set; }
 }
