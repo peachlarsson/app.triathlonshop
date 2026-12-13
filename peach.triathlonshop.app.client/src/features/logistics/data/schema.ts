@@ -43,3 +43,22 @@ export type ArticleDto = {
     articleNumber: string;
     quantity: number;
 };
+
+export type FlightRouteResponseDto = {
+    flightRoutes: FlightRouteDto[];
+};
+
+export type FlightRouteDto = {
+    flightRouteId: number;
+    originIcao: string;
+    destinationIcao: string;
+    actualDeparture?: string | null;
+    actualArrival?: string | null;
+    waypoints: FlightTrackWaypointDto[];
+};
+
+export type FlightTrackWaypointDto = {
+    timestamp: string;
+    latitude: number;
+    longitude: number;
+};

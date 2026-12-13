@@ -9,7 +9,7 @@ import { LogisticsHeader } from "./components/logistics-header";
 import { LogisticsOrdersTable } from "./components/logistics-orders-table";
 import { FlightMap } from "./flight-map/flight-map";
 import { useLogisticsOrders } from "./hooks/use-logistics-orders";
-import { fetchWarehouses } from "./data/api";
+import { fetchFlightRoutes, fetchWarehouses } from "./data/api";
 import { OrderStatus, SortKey as SortKeyOrders } from "@/common/schemas/orders-request-dto";
 import { SortDirection } from "@/common/schemas/sort";
 import { ColumnId } from "./data/schema";
@@ -45,6 +45,13 @@ export function Logistics() {
     queryFn: ({ signal }) => fetchWarehouses(signal),
   });
   const {
+    data: flightRouteResponse,
+    error: flightRoutesError,
+  } = useQuery({
+    queryKey: ["logistics", "flight-routes"],
+    queryFn: ({ signal }) => fetchFlightRoutes(signal),
+  });
+  const {
     data: orders,
     error,
     isPending,
@@ -76,9 +83,15 @@ export function Logistics() {
         />
         <FlightMap
           warehouses={warehouseResponse?.warehouses ?? []}
+          flightRoutes={flightRouteResponse?.flightRoutes ?? []}
           error={
             warehousesError instanceof Error
               ? warehousesError.message
+              : undefined
+          }
+          flightRoutesError={
+            flightRoutesError instanceof Error
+              ? flightRoutesError.message
               : undefined
           }
         />

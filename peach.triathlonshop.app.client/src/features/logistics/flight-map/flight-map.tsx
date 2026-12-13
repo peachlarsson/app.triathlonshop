@@ -1,4 +1,4 @@
-import Map, { Marker, NavigationControl } from "react-map-gl/maplibre";
+import Map, { Layer, Marker, NavigationControl, Source } from "react-map-gl/maplibre";
 import { Package } from "lucide-react";
 import { setWorkerUrl } from "maplibre-gl";
 import { useEffect } from "react";
@@ -7,19 +7,26 @@ import { useTheme } from "@/context/theme-provider";
 import { WarehouseErrorPopup } from "../components/warehouse-error-popup";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { WarehouseDto } from "../data/schema";
+import type { FlightRouteDto, WarehouseDto } from "../data/schema";
 
 const lightMapStyle = "https://tiles.openfreemap.org/styles/positron";
 const darkMapStyle = "https://tiles.openfreemap.org/styles/dark";
 
 type FlightMapProps = {
   warehouses: WarehouseDto[];
+  flightRoutes: FlightRouteDto[];
   error?: string;
+  flightRoutesError?: string;
 };
 
 setWorkerUrl(maplibreWorkerUrl);
 
-export function FlightMap({ warehouses, error }: FlightMapProps) {
+export function FlightMap({
+  warehouses,
+  flightRoutes,
+  error,
+  flightRoutesError,
+}: FlightMapProps) {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
     if (error) {
@@ -34,6 +41,14 @@ export function FlightMap({ warehouses, error }: FlightMapProps) {
       );
     }
   }, [error]);
+  useEffect(() => {
+    if (flightRoutesError) {
+      toast.error("Could not load flight routes", {
+        id: "flight-route-error",
+        description: flightRoutesError,
+      });
+    }
+  }, [flightRoutesError]);
 
   const warehouseMarkers = warehouses.flatMap((warehouse) => {
     const { latitude, longitude } = warehouse.location;
@@ -47,6 +62,36 @@ export function FlightMap({ warehouses, error }: FlightMapProps) {
     }
 
     return [{ warehouse, latitude, longitude }];
+  });
+
+  const routeFeatures = flightRoutes.flatMap((flightRoute) => {
+    const coordinates: [number, number][] = flightRoute.waypoints
+      .slice()
+      .sort(
+        (first, second) =>
+          Date.parse(first.timestamp) - Date.parse(second.timestamp),
+      )
+      .filter(
+        ({ latitude, longitude }) =>
+          Number.isFinite(latitude) && Number.isFinite(longitude),
+      )
+      .map(({ latitude, longitude }) => [longitude, latitude]);
+
+    if (coordinates.length < 2) {
+      return [];
+    }
+
+    return [
+      {
+        type: "Feature" as const,
+        id: flightRoute.flightRouteId,
+        properties: {},
+        geometry: {
+          type: "LineString" as const,
+          coordinates,
+        },
+      },
+    ];
   });
 
   return (
@@ -67,6 +112,24 @@ export function FlightMap({ warehouses, error }: FlightMapProps) {
           maxZoom={12}
         >
           <NavigationControl position="top-right" />
+          <Source
+            id="flight-routes"
+            type="geojson"
+            data={{
+              type: "FeatureCollection",
+              features: routeFeatures,
+            }}
+          >
+            <Layer
+              id="flight-route-lines"
+              type="line"
+              paint={{
+                "line-color": resolvedTheme === "dark" ? "#60a5fa" : "#2563eb",
+                "line-width": 3,
+                "line-opacity": 0.85,
+              }}
+            />
+          </Source>
           {warehouseMarkers.map(({ warehouse, latitude, longitude }) => (
             <Marker
               key={warehouse.warehouseId}

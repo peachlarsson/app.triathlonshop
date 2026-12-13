@@ -1,6 +1,6 @@
 import type { Order, PaginatedResponse } from "../../../common/schemas";
 import { OrderStatus, SortKey, type GetOrdersRequestDto } from "@/common/schemas/orders-request-dto";
-import type { WarehouseResponseDto } from "./schema";
+import type { FlightRouteResponseDto, WarehouseResponseDto } from "./schema";
 
 export async function fetchLogisticsOrders(
   request: GetOrdersRequestDto,
@@ -46,4 +46,17 @@ export async function fetchWarehouses(
   }
 
   return (await response.json()) as WarehouseResponseDto;
+}
+
+export async function fetchFlightRoutes(
+  signal: AbortSignal,
+): Promise<FlightRouteResponseDto> {
+  const response = await fetch(`/api/logistics/flight-track`, { signal });
+  if (!response.ok) {
+    throw new Error(
+      `Could not load flight routes (HTTP ${response.status}).`,
+    );
+  }
+
+  return (await response.json()) as FlightRouteResponseDto;
 }
