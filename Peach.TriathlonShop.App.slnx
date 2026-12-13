@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="FlightAware.Api.Client/FlightAware.Api.Client.csproj" Id="30f78a71-9b55-45fb-8702-32b0d2aef56c" />
+  <Project Path="OpenSky.Api.Client/OpenSky.Api.Client.csproj" Id="f1232a9a-117f-4adf-aa19-17c08ad5d617" />
   <Project Path="Peach.TriathlonShop.Api.Client/Peach.TriathlonShop.Api.Client.csproj" />
   <Project Path="Peach.TriathlonShop.Api.Contract/Peach.TriathlonShop.Api.Contract.csproj" Id="0feb86cb-bb0f-4a6f-a6ba-21eb5d832357" />
   <Project Path="peach.triathlonshop.app.client/peach.triathlonshop.app.client.esproj">
