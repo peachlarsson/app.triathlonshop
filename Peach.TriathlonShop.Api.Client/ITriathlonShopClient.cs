@@ -2,6 +2,7 @@
 using Peach.TriathlonShop.Api.Contract.Models;
 using Peach.TriathlonShop.Api.Contract.Models.Orders;
 using Peach.TriathlonShop.Api.Contract.Models.Stock;
+using Peach.TriathlonShop.Api.Contract.Models.Transport;
 
 namespace Peach.TriathlonShop.Api.Client;
 
@@ -13,6 +14,12 @@ public interface ITriathlonShopClient
     #region Orders
     public Task<Response<PaginatedResponse<OrderResponseDto>>> GetOrdersAsync(GetOrdersRequestDto request);
     public Task<Response<string>> CreateOrderAsync(CreateOrderRequestDto request);
+    #endregion
+
+    #region Transport
+
+    public Task<Response<FlightTrackResponse>> GetFlightTrackAsync();
+
     #endregion
 
     public Task<Response<string>> SetOrderConfirm(long orderId);

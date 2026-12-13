@@ -3,6 +3,7 @@ using Peach.TriathlonShop.Api.Contract.Developer.Models;
 using Peach.TriathlonShop.Api.Contract.Models;
 using Peach.TriathlonShop.Api.Contract.Models.Orders;
 using Peach.TriathlonShop.Api.Contract.Models.Stock;
+using Peach.TriathlonShop.Api.Contract.Models.Transport;
 using System.Text;
 using System.Text.Json;
 
@@ -173,6 +174,41 @@ public class TriathlonShopClient(HttpClient httpClient, IConfiguration configura
     }
 
     #endregion
+
+    #region Transport
+
+    public async Task<Response<FlightTrackResponse>> GetFlightTrackAsync()
+    {
+        var httpRequest = new HttpRequestMessage
+        {
+            Method = HttpMethod.Get,
+            RequestUri = new Uri("transportorders/flighttrack", UriKind.Relative)
+        };
+
+        var response = await httpClient.SendAsync(httpRequest);
+        
+        var responseContent = await response.Content.ReadAsStringAsync();
+        
+        if (!response.IsSuccessStatusCode)
+        {
+            return new Response<FlightTrackResponse>
+            {
+                IsSuccess = false,
+                StatusCode = (int)response.StatusCode,
+                ErrorMessage = responseContent,
+            };
+        }
+        
+        return new Response<FlightTrackResponse>
+        {
+            IsSuccess = true,
+            StatusCode = (int)response.StatusCode,
+            Content = JsonSerializer.Deserialize<FlightTrackResponse>(responseContent, jsonSerializerOptions),
+        };
+    }
+
+    #endregion
+
     public async Task<Response<string>> SetOrderConfirm(long orderId)
     {
         var request = new HttpRequestMessage
