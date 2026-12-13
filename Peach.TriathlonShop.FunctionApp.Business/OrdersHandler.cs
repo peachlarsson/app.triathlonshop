@@ -128,7 +128,7 @@ public class OrdersHandler(TriathlonShopDbContext context)
                 Quantity = or.Quantity,
                 RowPrice = or.RowPrice,
                 CustomerId = or.Order.CustomerId,
-                CustomerName = or.Order!.Customer!.Name,
+                CustomerName = or.Order!.Customer!.Name ?? "Unknown",
                 PlacedAt = or.PlacedAt,
                 CreatedAt = or.CreatedAt,
                 UpdatedAt = or.UpdatedAt
