@@ -119,8 +119,15 @@ public class TriathlonShopDbContext(DbContextOptions<TriathlonShopDbContext> opt
         {
             entity.ToTable(nameof(Warehouse), DefaultSchema);
 
+            entity.HasOne(w => w.Location)
+                  .WithMany()
+                  .HasForeignKey(w => w.LocationId)
+                  .OnDelete(DeleteBehavior.NoAction);
+
             entity.HasMany(w => w.WarehouseShipToCountries)
-                  .WithOne(x => x.Warehouse);
+                  .WithOne(x => x.Warehouse)
+                  .HasForeignKey(x => x.WarehouseId)
+                  .OnDelete(DeleteBehavior.NoAction);
 
             entity.Property(e => e.CreatedAt)
                   .HasDefaultValueSql(DefaultTimestampSql);
@@ -163,6 +170,16 @@ public class TriathlonShopDbContext(DbContextOptions<TriathlonShopDbContext> opt
         modelBuilder.Entity<Route>(entity =>
         {
             entity.ToTable(nameof(Route), DefaultSchema);
+
+            entity.HasOne(r => r.StartLocation)
+                  .WithMany()
+                  .HasForeignKey(r => r.StartLocationId)
+                  .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(r => r.EndLocation)
+                  .WithMany()
+                  .HasForeignKey(r => r.EndLocationId)
+                  .OnDelete(DeleteBehavior.NoAction);
 
             entity.Property(e => e.RouteStatus)
                   .HasConversion<string>();
@@ -259,10 +276,14 @@ public class TriathlonShopDbContext(DbContextOptions<TriathlonShopDbContext> opt
             entity.ToTable(nameof(WarehouseShipToCountry), DefaultSchema);
 
             entity.HasOne(w => w.Warehouse)
-                  .WithMany(x => x.WarehouseShipToCountries);
+                  .WithMany(x => x.WarehouseShipToCountries)
+                  .HasForeignKey(w => w.WarehouseId)
+                  .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne(c => c.Country)
-                  .WithMany(x => x.WarehouseShipToCountries);
+                  .WithMany(x => x.WarehouseShipToCountries)
+                  .HasForeignKey(c => c.CountryId)
+                  .OnDelete(DeleteBehavior.NoAction);
 
             entity.Property(e => e.CreatedAt)
                   .HasDefaultValueSql(DefaultTimestampSql);
