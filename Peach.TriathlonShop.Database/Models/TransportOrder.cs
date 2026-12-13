@@ -10,10 +10,13 @@ public class TransportOrder : BaseEntity
     public required string ConsignmentNumber { get; set; }
     public string? TrackingUrl { get; set; }
     public string? Carrier { get; set; }
+    public long? AirportScheduleId { get; set; }
     public string? Destination { get; set; }
+    public string? DestinationAirportIcaoCode { get; set; }
     public DateTimeOffset? PickUpDateTime { get; set; }
     public DateTimeOffset? ShippedAt { get; set; }
     public DateTimeOffset? EstimatedDeliveryDate { get; set; }
 
     public Order? Order { get; set; } = null!;
+    public AirportScheduleEntity? AirportSchedule { get; set; }
 }

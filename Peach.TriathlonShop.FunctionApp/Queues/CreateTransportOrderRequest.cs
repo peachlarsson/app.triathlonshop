@@ -24,6 +24,7 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
         var order = await context.Orders
             .Include(o => o.DestinationLocation)
                 .ThenInclude(dl => dl.Airport)
+            .Include(o => o.TransportOrder)
             .FirstOrDefaultAsync(o => o.Id == orderId);
 
         if (order == null)
@@ -70,12 +71,24 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
             throw new InvalidOperationException($"Warehouse with ID {warehouse.Id} has no associated airport or ICAO code.");
         }
 
-        var transportOrder = new TransportOrder
+        var transportOrder = order.TransportOrder;
+
+        if (transportOrder == null)
         {
-            OrderId = orderId,
-            Status = Database.Models.Enums.TransportStatus.Requested,
-            ConsignmentNumber = string.Empty,
-        };
+            transportOrder = new TransportOrder
+            {
+                OrderId = orderId,
+                Status = Database.Models.Enums.TransportStatus.Requested,
+                ConsignmentNumber = string.Empty,
+            };
+
+            context.TransportOrders.Add(transportOrder);
+            await context.SaveChangesAsync();
+        }
+        else
+        {
+            transportOrder.UpdatedAt = DateTimeOffset.UtcNow;
+        }
 
         var originAirportIcao = warehouse.Location.Airport.IcaoCode;
         var destinationCityId = order.DestinationLocation.CityId;
@@ -101,14 +114,19 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
 
         if (existingScheduleByCity != null)
         {
-            transportOrder.Destination = existingScheduleByCity.DestinationLocation!.City.Name;
+            transportOrder.Destination = existingScheduleByCity.DestinationLocation?.City?.Name
+                                        ?? existingScheduleByCity.DestinationLocation?.Country?.Name
+                                        ?? "Unknown Destination";
+            transportOrder.DestinationAirportIcaoCode = existingScheduleByCity.DestinationAirportIcao;
+            transportOrder.AirportScheduleId = existingScheduleByCity.Id;
+
             transportOrder.ConsignmentNumber = existingScheduleByCity.IdentIcao;
             transportOrder.Carrier = existingScheduleByCity.Operator;
             transportOrder.ShippedAt = existingScheduleByCity.ScheduledDeparture;
             transportOrder.EstimatedDeliveryDate = existingScheduleByCity.ScheduledArrival;
             transportOrder.Status = Database.Models.Enums.TransportStatus.Accepted;
 
-            context.TransportOrders.Add(transportOrder);
+            //context.TransportOrders.Add(transportOrder);
             await context.SaveChangesAsync();
             return;
         }
@@ -125,7 +143,7 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
         {
             transportOrder = await GetExistingScheduledFlightByCountry(scheduleDeparture, originAirportIcao, destinationCountryId, transportOrder);
 
-            context.TransportOrders.Add(transportOrder);
+            //context.TransportOrders.Add(transportOrder);
             await context.SaveChangesAsync();
 
             return;
@@ -245,12 +263,16 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
                     destinationFound = true;
 
                     transportOrder.Destination = flight.DestinationIcao;
+                    transportOrder.DestinationAirportIcaoCode = flight.DestinationIcao;
+                    transportOrder.AirportScheduleId = airportSchedule.Id;
+
                     transportOrder.ConsignmentNumber = flight.IdentIcao ?? string.Empty;
                     transportOrder.Carrier = flight.FaFlightId ?? string.Empty;
                     transportOrder.ShippedAt = flight.ScheduledOut;
                     transportOrder.EstimatedDeliveryDate = flight.ScheduledIn;
                     transportOrder.Status = Database.Models.Enums.TransportStatus.Accepted;
-                    
+                    transportOrder.DestinationAirportIcaoCode = flight.DestinationIcao;
+
                     await context.SaveChangesAsync();
                 }
             }
@@ -260,7 +282,7 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
 
         transportOrder = await GetExistingScheduledFlightByCountry(scheduleDeparture, originAirportIcao, destinationCountryId, transportOrder);
 
-        context.TransportOrders.Add(transportOrder);
+        //context.TransportOrders.Add(transportOrder);
         await context.SaveChangesAsync();
 
         await signalRNotifier.SendOrderMessageAsync(orderId, $"Transport request: Finished requesting transport.", isUpdate: true);
@@ -280,7 +302,12 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
 
         if (schedule != null && schedule.DestinationLocation != null)
         {
-            transportOrder.Destination = schedule.DestinationLocation.City.Name;
+            transportOrder.Destination = schedule.DestinationLocation?.City?.Name 
+                                        ?? schedule.DestinationLocation?.Country?.Name 
+                                        ?? "Unknown Destination";
+            transportOrder.DestinationAirportIcaoCode = schedule.DestinationAirportIcao;
+            transportOrder.AirportScheduleId = schedule.Id;
+
             transportOrder.ConsignmentNumber = schedule.IdentIcao;
             transportOrder.Carrier = schedule.Operator;
             transportOrder.ShippedAt = schedule.ScheduledDeparture;
@@ -294,6 +321,7 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
     private async Task<AirportScheduleEntity?> GetExistingScheduledDestinationCity(DateTimeOffset scheduleDeparture, string originAirportIcao, long destinationCityId)
     {
         var existingScheduleByCity = await context.AirportSchedules
+            .Include(s => s.DestinationLocation)
             .Where(s => s.ScheduledDeparture >= scheduleDeparture
                         && s.OriginAirport.IcaoCode == originAirportIcao
                         && s.DestinationLocation != null
