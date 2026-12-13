@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Peach.TriathlonShop.Api.Client;
 using Peach.TriathlonShop.Api.Contract.Models;
 using Peach.TriathlonShop.Api.Contract.Models.Stock;
+using Peach.TriathlonShop.Api.Contract.Models.Transport;
 
 namespace Peach.TriathlonShop.App.Server.Controllers;
 
@@ -49,6 +50,20 @@ public class LogisticsController(ITriathlonShopClient triathlonShopClient) : Con
         if (response.IsSuccess)
         {
             return Ok(response.Content ?? new GetAllWarehouseStockDto());
+        }
+
+        return StatusCode(response.StatusCode, response.ErrorMessage);
+    }
+
+
+    [HttpGet("flight-track")]
+    public async Task<ActionResult<FlightTrackResponse>> GetFlightTrackAsync()
+    {
+        var response = await triathlonShopClient.GetFlightTrackAsync();
+
+        if (response.IsSuccess)
+        {
+            return Ok(response.Content ?? new FlightTrackResponse());
         }
 
         return StatusCode(response.StatusCode, response.ErrorMessage);
