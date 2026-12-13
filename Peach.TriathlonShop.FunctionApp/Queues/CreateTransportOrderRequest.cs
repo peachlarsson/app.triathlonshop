@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Peach.TriathlonShop.Database;
 using Peach.TriathlonShop.Database.Models;
+using Peach.TriathlonShop.FunctionApp.Queues.Models;
 using Peach.TriathlonShop.FunctionApp.Services;
 
 namespace Peach.TriathlonShop.FunctionApp.Queues;
@@ -15,7 +16,7 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
     public const string QueueName = "create-transport-order-request";
 
     [Function(nameof(CreateTransportOrderRequest))]
-    public async Task Run([QueueTrigger(QueueName)] QueueMessage message)
+    public async Task<CreateTransportOrderRequestQueueOutput?> Run([QueueTrigger(QueueName)] QueueMessage message)
     {
         var orderId = long.Parse(message.MessageText);
 
@@ -63,7 +64,8 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
             });
 
             await context.SaveChangesAsync();
-            return;
+
+            return new CreateTransportOrderRequestQueueOutput { };
         }
 
         if (warehouse.Location.Airport == null || warehouse.Location.Airport.IcaoCode == null)
@@ -128,7 +130,8 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
 
             //context.TransportOrders.Add(transportOrder);
             await context.SaveChangesAsync();
-            return;
+
+            return new CreateTransportOrderRequestQueueOutput { };
         }
 
         /// Check lastest store flight scheduled date for the origin airport
@@ -146,7 +149,7 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
             //context.TransportOrders.Add(transportOrder);
             await context.SaveChangesAsync();
 
-            return;
+            return new CreateTransportOrderRequestQueueOutput { };
         }
 
         if (lastFlightSchedule != null && lastFlightSchedule.ScheduledDeparture > scheduleDeparture)
@@ -178,7 +181,7 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
             {
                 logger.LogError(ex, "Error fetching airport flights for ICAO code {IcaoCode}.", originAirportIcao);
                 // TODO: Save response
-                return;
+                return new CreateTransportOrderRequestQueueOutput { };
             }
 
             cursor = flights.Links?.Next?.Split("cursor=")?.LastOrDefault();
@@ -199,13 +202,15 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error saving scheduled departures for airport flights for ICAO code {IcaoCode}.", originAirportIcao);
-                return;
+
+                return new CreateTransportOrderRequestQueueOutput { };
             }
 
             if (flights.Scheduled == null || flights.Scheduled.Count == 0)
             {
                 logger.LogError("No scheduled departures found for airport flights for ICAO code {IcaoCode}.", originAirportIcao);
-                return;
+
+                return new CreateTransportOrderRequestQueueOutput { };
             }
 
             foreach (var flight in flights.Scheduled)
@@ -213,19 +218,20 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
                 if (flight.IdentIcao == null || flight.IdentIata == null )
                 {
                     logger.LogError("Missing required flight information for flight {Flight}.", flight);
-                    return;
+
+                    continue;
                 }
 
                 if (flight.ScheduledOut == null || flight.ScheduledIn == null)
                 {
                     logger.LogError("Missing scheduled departure or arrival times for flight {Flight}.", flight);
-                    return;
+                    continue;
                 }
 
                 if (flight.Destination == null || flight.DestinationIcao == null)
                 {
                     logger.LogError("Missing destination information for flight {Flight}.", flight);
-                    return;
+                    continue;
                 }
 
                 var destinationLocation = await context.Locations
@@ -286,6 +292,11 @@ public class CreateTransportOrderRequest(ILogger<CreateTransportOrderRequest> lo
         await context.SaveChangesAsync();
 
         await signalRNotifier.SendOrderMessageAsync(orderId, $"Transport request: Finished requesting transport.", isUpdate: true);
+
+        return new CreateTransportOrderRequestQueueOutput
+        {
+            FlightTrackOrchestrationQueueMessage = orderId.ToString(),
+        }
     }
 
     private async Task<TransportOrder> GetExistingScheduledFlightByCountry(DateTimeOffset scheduleDeparture, string originAirportIcao, long destinationCountryId, TransportOrder transportOrder)
