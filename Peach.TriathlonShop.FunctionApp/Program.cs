@@ -56,6 +56,7 @@ builder.Services.AddOpenSkyAccessTokenProvider();
 #region Business Handlers
 
 builder.Services.AddScoped<OrdersHandler>();
+builder.Services.AddScoped<LogisticsHandler>();
 
 #endregion
 
