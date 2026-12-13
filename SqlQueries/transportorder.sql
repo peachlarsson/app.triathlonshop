@@ -6,6 +6,8 @@ CREATE TABLE TransportOrder (
     TrackingUrl             NVARCHAR(MAX)       NULL,
     Carrier                 NVARCHAR(100)       NULL,
     Destination             NVARCHAR(MAX)       NULL,
+    AirportScheduleId       BIGINT              NULL,
+    DestinationAirportIcaoCode   NVARCHAR(10)        NULL,
     PickUpDateTime          DATETIMEOFFSET      NULL,
     ShippedAt               DATETIMEOFFSET      NULL,
     EstimatedDeliveryDate   DATETIMEOFFSET      NULL,

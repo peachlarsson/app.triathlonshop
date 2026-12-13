@@ -9,8 +9,8 @@ CREATE TABLE AirportSchedule (
     OriginAirportId         BIGINT              NOT NULL,
     DestinationLocationId   BIGINT              NULL,
     DestinationAirportId    BIGINT              NULL,
-    DestinationAirportIaco  BIGINT              NOT NULL,
-    DestinationAirportIata  BIGINT              NOT NULL,
+    DestinationAirportIcao  NVARCHAR(10)        NOT NULL,
+    DestinationAirportIata  NVARCHAR(10)        NOT NULL,
 
     ScheduledDeparture      DATETIMEOFFSET      NOT NULL,
     ScheduledArrival        DATETIMEOFFSET      NOT NULL,
