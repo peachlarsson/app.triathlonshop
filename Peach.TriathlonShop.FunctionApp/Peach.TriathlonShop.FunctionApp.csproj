@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FlightAware.Api.Client\FlightAware.Api.Client.csproj" />
+    <ProjectReference Include="..\OpenSky.Api.Client\OpenSky.Api.Client.csproj" />
     <ProjectReference Include="..\Peach.TriathlonShop.Api.Contract\Peach.TriathlonShop.Api.Contract.csproj" />
     <ProjectReference Include="..\Peach.TriathlonShop.Database\Peach.TriathlonShop.Database.csproj" />
     <ProjectReference Include="..\Peach.TriathlonShop.FunctionApp.Business\Peach.TriathlonShop.FunctionApp.Business.csproj" />

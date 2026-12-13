@@ -27,6 +27,7 @@ builder.ConfigureFunctionsWebApplication();
 builder.AddCustomAzureAppConfiguration(credential: credential, labels: ["common", "triathlonshop", "triathlonshop-func"]);
 
 builder.Services.Configure<FlightAwareOptions>(builder.Configuration.GetSection(FlightAwareOptions.SectionName));
+builder.Services.Configure<OpenSkyOptions>(builder.Configuration.GetSection(OpenSkyOptions.SectionName));
 
 /// OpenTelemetry
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
@@ -48,6 +49,7 @@ builder.Services.AddSignalRConnection(builder.Configuration, credential);
 #region API Clients
 
 builder.Services.AddFlightAwareApiClient();
+builder.Services.AddOpenSkyAccessTokenProvider();
 
 #endregion
 
