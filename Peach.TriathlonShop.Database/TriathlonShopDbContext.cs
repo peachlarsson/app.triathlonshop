@@ -227,6 +227,31 @@ public class TriathlonShopDbContext(DbContextOptions<TriathlonShopDbContext> opt
                   .HasDefaultValueSql(DefaultTimestampSql);
         });
 
+        modelBuilder.Entity<FlightRoute>(entity =>
+        {
+            entity.ToTable(FlightRoute.TableName, DefaultSchema);
+
+            entity.Property(e => e.TransportOrderId)
+                  .IsRequired();
+
+            entity.Property(e => e.CreatedAt)
+                  .HasDefaultValueSql(DefaultTimestampSql);
+        });
+
+        modelBuilder.Entity<FlightWaypoint>(entity =>
+        {
+            entity.ToTable(FlightWaypoint.TableName, DefaultSchema);
+
+            entity.HasOne(e => e.FlightRoute)
+                  .WithMany()
+                  .HasForeignKey(e => e.FlightRouteId)
+                  .HasConstraintName("FK_FlightWaypoint_FlightRoute")
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.CreatedAt)
+                  .HasDefaultValueSql(DefaultTimestampSql);
+        });
+
         modelBuilder.Entity<WarehouseShipToCountry>(entity =>
         {
             entity.ToTable(nameof(WarehouseShipToCountry), DefaultSchema);
