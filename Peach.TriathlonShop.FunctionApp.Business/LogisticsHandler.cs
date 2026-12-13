@@ -12,13 +12,8 @@ public class LogisticsHandler(
     IOpenSkyApiClient openSkyApiClient,
     ILogger<LogisticsHandler> logger)
 {
-    public async Task GetFlightRouteAsync(long orderId, string originIcao)
+    public async Task GetFlightRouteAsync(long orderId)
     {
-        if (string.IsNullOrEmpty(originIcao))
-        {
-            throw new ArgumentException("Missing required query parameter: icao", nameof(originIcao));
-        }
-
         var order = await context.Orders
             .Include(o => o.TransportOrder)
                 .ThenInclude(to => to != null ? to.AirportSchedule : null)
@@ -27,6 +22,22 @@ public class LogisticsHandler(
         if (order == null)
         {
             throw new InvalidOperationException($"Order with ID {orderId} not found.");
+        }
+
+        string? originIcao = null;
+
+        switch (order.DestinationLocation.Country.ContinentCode)
+        {
+            case Database.Models.Enums.ContinentCode.EU:
+                originIcao = "ESGG"; // Gothenburg Landvetter Airport
+                break;
+            default:
+                throw new InvalidOperationException($"Support for continents except Europe is not implemented yet. Continent: {order.DestinationLocation.Country.ContinentCode}");
+        }
+
+        if (originIcao == null)
+        {
+            throw new InvalidOperationException($"No ICAO code found for continent {order.DestinationLocation.Country.ContinentCode}.");
         }
 
         var transportOrder = order.TransportOrder;
