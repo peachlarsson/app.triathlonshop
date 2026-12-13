@@ -262,7 +262,7 @@ public class TriathlonShopDbContext(DbContextOptions<TriathlonShopDbContext> opt
             entity.ToTable(FlightWaypoint.TableName, DefaultSchema);
 
             entity.HasOne(e => e.FlightRoute)
-                  .WithMany()
+                  .WithMany(r => r.FlightWaypoints)
                   .HasForeignKey(e => e.FlightRouteId)
                   .HasConstraintName("FK_FlightWaypoint_FlightRoute")
                   .OnDelete(DeleteBehavior.Cascade);
